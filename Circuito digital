@@ -1,0 +1,105 @@
+import tkinter as tk
+from tkinter import ttk
+import random
+
+# -------- VAR CONTROLE --------
+rodando = False
+
+# -------- SENSOR --------
+def ler_temperatura():
+    return round(random.uniform(18, 40), 1)
+
+# -------- ATUALIZA --------
+def atualizar():
+    global rodando
+
+    if not rodando:
+        return
+
+    temp = ler_temperatura()
+    temperatura.set(f"{temp}°C")
+
+    if temp < 25:
+        cor = "#00bfff"
+        status.set("FRIO")
+    elif temp <= 32:
+        cor = "#00ff7f"
+        status.set("NORMAL")
+    else:
+        cor = "#ff4d4d"
+        status.set("QUENTE")
+
+    barra["value"] = temp
+    style.configure("barra.Horizontal.TProgressbar", background=cor)
+
+    label_status.config(fg=cor)
+
+    root.after(1000, atualizar)
+
+# -------- BOTÕES --------
+def iniciar():
+    global rodando
+    if not rodando:
+        rodando = True
+        atualizar()
+
+def parar():
+    global rodando
+    rodando = False
+
+# -------- JANELA --------
+root = tk.Tk()
+root.title("Painel de Temperatura")
+root.geometry("400x300")
+root.configure(bg="#121212")
+
+# -------- VARIÁVEIS --------
+temperatura = tk.StringVar(value="--°C")
+status = tk.StringVar(value="---")
+
+# -------- TÍTULO --------
+titulo = tk.Label(root, text="Monitor de Temperatura",
+                  font=("Arial", 14, "bold"),
+                  bg="#121212", fg="white")
+titulo.pack(pady=10)
+
+# -------- TEMPERATURA --------
+label_temp = tk.Label(root, textvariable=temperatura,
+                      font=("Arial", 40, "bold"),
+                      bg="#121212", fg="white")
+label_temp.pack()
+
+# -------- STATUS --------
+label_status = tk.Label(root, textvariable=status,
+                        font=("Arial", 14),
+                        bg="#121212", fg="white")
+label_status.pack(pady=5)
+
+# -------- BARRA --------
+style = ttk.Style()
+style.theme_use('default')
+
+barra = ttk.Progressbar(root, orient="horizontal",
+                        length=300, mode="determinate",
+                        maximum=40,
+                        style="barra.Horizontal.TProgressbar")
+barra.pack(pady=20)
+
+# -------- BOTÕES --------
+frame_botoes = tk.Frame(root, bg="#121212")
+frame_botoes.pack(pady=10)
+
+btn_iniciar = tk.Button(frame_botoes, text="▶ Medir",
+                        command=iniciar,
+                        bg="#00ff7f", fg="black",
+                        width=10)
+btn_iniciar.pack(side="left", padx=10)
+
+btn_parar = tk.Button(frame_botoes, text="⏹ Parar",
+                      command=parar,
+                      bg="#ff4d4d", fg="white",
+                      width=10)
+btn_parar.pack(side="left", padx=10)
+
+# -------- START --------
+root.mainloop()
